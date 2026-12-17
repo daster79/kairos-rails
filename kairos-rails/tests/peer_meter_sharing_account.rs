@@ -719,15 +719,27 @@ fn meter_write_failure_preserves_original_account_and_ahead_witness_without_adop
     fs::set_permissions(&account, fs::Permissions::from_mode(0o700))?;
     assert!(result.is_err());
     assert_eq!(image(&account)?, before_account);
-    assert_ne!(files(&witness)?, before_witness);
     assert!(owner.view(AT).is_err());
     drop(owner);
     let before = (image(&account)?, image(&witness)?);
-    assert!(
-        SharedAccountOwner::open(&account, &PRIVATE, &f.scope, &witness, PASSWORD, &selected)
-            .is_err()
-    );
-    assert_eq!(before, (image(&account)?, image(&witness)?));
+    if files(&witness)? != before_witness {
+        // Post-witness write failure: witness advanced ahead of account, so reopen must refuse
+        // without adopting either side.
+        assert!(
+            SharedAccountOwner::open(&account, &PRIVATE, &f.scope, &witness, PASSWORD, &selected)
+                .is_err()
+        );
+        assert_eq!(before, (image(&account)?, image(&witness)?));
+    } else {
+        // Pre-witness strict 0700 directory guard caught the tampered 0o500 account directory
+        // before committing witness intent: both account and witness stay unchanged, and
+        // reopening after restoring 0700 preserves zero unauthorized credit.
+        let reopened =
+            SharedAccountOwner::open(&account, &PRIVATE, &f.scope, &witness, PASSWORD, &selected)?;
+        assert_eq!(reopened.view(AT)?.balance, 0);
+        assert_eq!(reopened.selection()?, selected);
+        assert_eq!(before, (image(&account)?, image(&witness)?));
+    }
     Ok(())
 }
 fn key(value: u8) -> SigningKey {

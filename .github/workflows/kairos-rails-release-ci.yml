@@ -52,6 +52,7 @@ jobs:
 
       - name: Run non-root file-refusal ignored test (TESTING.md §2)
         run: |
+          set -o pipefail
           umask 0077
           export TMPDIR="$(mktemp -d)"
           export TMPDIR="$(cd "$TMPDIR" && pwd -P)"
