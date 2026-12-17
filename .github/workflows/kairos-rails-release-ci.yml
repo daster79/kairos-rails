@@ -1,0 +1,167 @@
+name: Kairos Rails RC1 + Full 3-Stack Release Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  rc1-rust-full-verification:
+    name: Rust RC1 (TESTING.md + Non-Root + Release Binary)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build deps & Rust stable + Node 22
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential perl make pkg-config libssl-dev
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+          node --version
+          uname -a
+          id
+
+      - name: Verify RC1 Archive & Individual SHA256SUMS (TESTING.md §1)
+        run: |
+          (cd rc1-archive && sha256sum -c Kairos-Rails-Foundation-RC1.zip.sha256)
+          rm -rf /tmp/rc1_verify && mkdir -p /tmp/rc1_verify
+          unzip -q rc1-archive/Kairos-Rails-Foundation-RC1.zip -d /tmp/rc1_verify
+          (cd /tmp/rc1_verify/kairos-rails && sha256sum -c SHA256SUMS | tail -n 10)
+          (cd kairos-rails && sha256sum -c SHA256SUMS | tail -n 10)
+
+      - name: Run full Rust TESTING.md §2 suite (single-threaded, locked, no-fail-fast)
+        run: |
+          set -o pipefail
+          umask 0077
+          export TMPDIR="$(mktemp -d)"
+          export TMPDIR="$(cd "$TMPDIR" && pwd -P)"
+          START_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "START_UTC=$START_UTC" | tee rust_ci_meta.txt
+          echo "RUSTC=$(rustc --version)" | tee -a rust_ci_meta.txt
+          echo "CARGO=$(cargo --version)" | tee -a rust_ci_meta.txt
+          echo "OS=$(uname -srm)" | tee -a rust_ci_meta.txt
+          echo "USER=$(id -un) UID=$(id -u)" | tee -a rust_ci_meta.txt
+          (cd kairos-rails && cargo test --locked --no-fail-fast -- --test-threads=1) 2>&1 | tee rust_full_test.log
+          END_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "END_UTC=$END_UTC" | tee -a rust_ci_meta.txt
+
+      - name: Run non-root file-refusal ignored test (TESTING.md §2)
+        run: |
+          umask 0077
+          export TMPDIR="$(mktemp -d)"
+          export TMPDIR="$(cd "$TMPDIR" && pwd -P)"
+          (cd kairos-rails && cargo test --locked --test peer_meter_sharing_account meter_write_failure_preserves_original_account_and_ahead_witness_without_adoption -- --ignored --exact --test-threads=1) 2>&1 | tee rust_nonroot_ignored.log
+
+      - name: Run Node P-256 identity exchange checker (TESTING.md §2)
+        run: |
+          (cd kairos-rails && node tools/check-identity-exchange.mjs)
+
+      - name: Build optimized Linux x86-64 release binary (kairos-rails)
+        run: |
+          (cd kairos-rails && cargo build --locked --release --bin kairos-rails)
+          mkdir -p dist_rust
+          cp kairos-rails/target/release/kairos-rails dist_rust/kairos-rails-linux-x86_64
+          (cd dist_rust && sha256sum kairos-rails-linux-x86_64 > kairos-rails-linux-x86_64.sha256)
+          ls -lh dist_rust/
+          cat dist_rust/kairos-rails-linux-x86_64.sha256
+
+      - name: Summarize Rust test results
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, re, pathlib
+          log = pathlib.Path("rust_full_test.log").read_text() if pathlib.Path("rust_full_test.log").exists() else ""
+          passed = sum(int(x) for x in re.findall(r"(\d+) passed;", log))
+          failed = sum(int(x) for x in re.findall(r"(\d+) failed;", log))
+          ignored = sum(int(x) for x in re.findall(r"(\d+) ignored;", log))
+          filtered = sum(int(x) for x in re.findall(r"(\d+) filtered out", log))
+          suites = re.findall(r"Running (?:unittests |tests/)([^\s(]+)", log)
+          summary = {
+              "suites_count": len(suites),
+              "tests_passed": passed,
+              "tests_failed": failed,
+              "tests_ignored": ignored,
+              "tests_filtered": filtered,
+              "nonroot_ignored_ok": pathlib.Path("rust_nonroot_ignored.log").exists() and "1 passed; 0 failed" in pathlib.Path("rust_nonroot_ignored.log").read_text(),
+          }
+          pathlib.Path("rust-test-summary.json").write_text(json.dumps(summary, indent=2))
+          print(json.dumps(summary, indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-release-and-logs
+          path: |
+            dist_rust/
+            rust-test-summary.json
+            rust_ci_meta.txt
+            rust_full_test.log
+            rust_nonroot_ignored.log
+
+  typescript-rc1-and-201-release:
+    name: TypeScript SDK (RC1 2.0.1-rc.1 + Release 2.0.1)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify supplied RC1 SDK verbatim (TESTING.md §3)
+        run: |
+          cd kairos-rails/typescript/kairos-ting-core-2.0.1-rc.1
+          npm ci --ignore-scripts
+          npm test
+          npm pack --dry-run
+
+      - name: Build, test, benchmark & pack finished Release v2.0.1 (@kairos-ting/core)
+        run: |
+          cd typescript/kairos-ting-core-2.0.1
+          npm ci --ignore-scripts
+          npm test
+          npm run bench | tee ts_bench.log
+          npm pack --json | tee ts_pack.json
+          mkdir -p ../../dist_ts
+          cp kairos-ting-core-2.0.1.tgz ../../dist_ts/
+          cp ts_bench.log ts_pack.json ../../dist_ts/
+          (cd ../../dist_ts && sha256sum kairos-ting-core-2.0.1.tgz > kairos-ting-core-2.0.1.tgz.sha256)
+          cat ../../dist_ts/kairos-ting-core-2.0.1.tgz.sha256
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: typescript-release-2.0.1
+          path: dist_ts/
+
+  java21-core-201-release:
+    name: Java 21 Core v2.0.1 (Compile, 16 Proofs, Parity & JAR)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Compile Java 21 Core v2.0.1, Run Full Suite & Package JAR
+        run: |
+          java -version
+          javac -version
+          mkdir -p java_build/classes dist_java
+          javac --release 21 -d java_build/classes java/kairos-ting-core-2.0.1/src/main/java/org/kairos/ting/*.java
+          jar --create --file dist_java/kairos-ting-core-2.0.1.jar --main-class=org.kairos.ting.KairosJavaVerifyAndBench -C java_build/classes .
+          java -jar dist_java/kairos-ting-core-2.0.1.jar | tee dist_java/java21_verify_and_bench.log
+          (cd dist_java && sha256sum kairos-ting-core-2.0.1.jar > kairos-ting-core-2.0.1.jar.sha256)
+          cat dist_java/kairos-ting-core-2.0.1.jar.sha256
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: java21-release-2.0.1
+          path: dist_java/

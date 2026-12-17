@@ -1,0 +1,24 @@
+{
+  "source": "hpke0.12.0/test-vectors-5f503c5.json (published finalized-spec vectors, shipped crate source)",
+  "source_bytes": 5892257,
+  "source_sha256": "61fc662f01996cd06d713dacf5e133167bd309a1f329442d53f1e21a47b3ede6",
+  "reference": "RFC 9180 / published finalized-spec test-vectors revision5f503c5, as shipped with hpke0.12.0. MIT OR Apache-2.0 crate; original LICENSE-MIT and LICENSE-APACHE retained. All scalar/plaintext/shared-secret values in this fixture are public test constants, not user material.",
+  "selected_source_indices": [
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71
+  ],
+  "selection": "kem16/kdf1/aead1or2,all4modes,unchanged vector fields except retaining only first3 encryptions (sequence0,1,2); exports all3 unchanged.",
+  "leading_zero_peer_point": {
+    "source_index": 84,
+    "field": "pkRm",
+    "point": "0400f209b1bf3b35b405d750ef577d0b2dc81784005d1c67ff4f6d2860d7640ca379e22ac7fa105d94bc195758f4dfc0b82252098a8350c1bfeda8275ce4dd4262",
+    "method": "Use public fixture point as peer with recipient scalar1. Expected ECDH x is exactly this point x-coordinate, including leading0x00; no crypto execution during preparation."
+  },
+  "ported_from_isolated_probe": "Five semantic tests passed under root exact-source isolated V2 execution before this production proposal; this fixture contains public test constants only."
+}

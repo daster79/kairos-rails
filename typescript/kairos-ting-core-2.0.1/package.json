@@ -1,0 +1,45 @@
+{
+  "name": "@kairos-ting/core",
+  "version": "2.0.1",
+  "description": "Zero-dependency TypeScript SDK for Kairos Rails / Ting room governance, P-256 identity exchange, capacity quotes, adaptive audit, staked probation, corpus endorsement, and accounting.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/kairos_ting.test.js dist/test/rails_parity.test.js",
+    "bench": "npm run build && node dist/bench/benchmark.js",
+    "prepublishOnly": "npm test",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "kairos",
+    "kairos-rails",
+    "ting",
+    "p2p",
+    "bft",
+    "governance",
+    "ecdsa",
+    "p256",
+    "demurrage",
+    "typescript"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

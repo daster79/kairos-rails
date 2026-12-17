@@ -1,0 +1,90 @@
+[package]
+name = "kairos-rails"
+version = "0.20.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Kairos Rails room protocol, verified work receipts and bounded citation worker"
+publish = false
+license = "MIT"
+autobins = false
+default-run = "kairos-rails"
+
+[[bin]]
+name = "kairos-rails"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+# Enable erasure of AES round keys and supported GCM/ChaCha hash temporaries on drop.
+# The direct backing-crate entries unify features for AES-GCM, ChaCha20-Poly1305 and HPKE.
+aes = { version = "0.9", features = ["zeroize"] }
+aes-gcm = { version = "0.11", features = ["zeroize"] }
+axum = "0.8"
+base64 = "0.22"
+chacha20poly1305 = { version = "0.11", features = ["zeroize"] }
+clap = { version = "4", features = ["derive", "env"] }
+cpu-time = "1"
+futures-util = "0.3"
+getrandom = { version = "0.4", features = ["sys_rng"] }
+ghash = { version = "0.6", features = ["zeroize"] }
+hex = "0.4"
+hkdf = "0.13"
+hpke = { version = "0.15", default-features = false, features = ["alloc", "getrandom", "nistp", "aes", "chacha", "hkdfsha2"] }
+libc = "0.2"
+openssl = { version = "0.10", features = ["vendored"] }
+p256 = { version = "0.14", features = ["ecdsa", "getrandom"] }
+polyval = { version = "0.7", features = ["zeroize"] }
+rand_core = "0.10"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots", "stream"] }
+rpassword = "7"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
+sha1 = "0.11"
+sha2 = "0.11"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time", "process", "io-util", "sync"] }
+unicode-normalization = "0.1"
+url = "2.5.9"
+uuid = { version = "1", features = ["v4"] }
+walkdir = "2"
+zeroize = "1"
+
+# sha2 0.11 includes built-in runtime-detected ARMv8 SHA-256 hardware acceleration
+# on aarch64 targets with automatic software fallback (no separate asm feature needed).
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = [
+    "Wdk_Foundation",
+    "Wdk_Storage_FileSystem",
+    "Win32_Foundation",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+
+# Keep real bounded cryptographic test operations inside unchanged protocol
+# deadlines; this optimizes only the existing P-256 dependency in test builds.
+# No application, release-profile, cipher, authority, or deadline change.
+[profile.test.package.p256]
+opt-level = 3
+
+# Separate test-only root-package optimization covers generic cryptographic
+# code instantiated in kairos-rails. All kairos-rails test code uses opt-level 1; the existing
+# p256 test override stays at 3. Normal dev/release builds are unchanged.
+# Clocks, grants, witnesses, runtime guards and debug checks are unchanged.
+[profile.test.package.kairos-rails]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+debug = 0

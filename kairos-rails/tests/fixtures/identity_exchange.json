@@ -1,0 +1,94 @@
+{
+  "domain": "kairos-rails/identity-exchange-test/v1",
+  "payload_utf8": "Public P-256 fixture for identity exchange.",
+  "vectors": [
+    {
+      "name": "even-y-with-leading-zero-coordinate",
+      "rust_public_key": "02cc6e4197344fd7b7a1bd907e1f7225cdde8630d2da6f2fce009697948fee8fcb",
+      "v2_public_key_id": "BMxuQZc0T9e3ob2Qfh9yJc3ehjDS2m8vzgCWl5SP7o_LABxK3btdX6BTRDGBP14V8uHkqVpQovTMlisq5hC-WuI",
+      "signature": "YxZXh1h6JrsMe4pj8Ml8kHbxd4sK2EHIcnHydSFG0wZsiMkqwTQId_lWAeALwor0ycPf22HBWibkhpd96jZhGA"
+    },
+    {
+      "name": "odd-y",
+      "rust_public_key": "039da00d339e387b08071ffdeba8d00b9efec42a10d1de072b22d40e9a1cd7537f",
+      "v2_public_key_id": "BJ2gDTOeOHsIBx_966jQC57-xCoQ0d4HKyLUDpoc11N_u6Zk3HbnR6lqi5na6XmBhpe-j3JensSSMK92TkOs15U",
+      "signature": "CbkTVaRIO9S4oWZ88f95ftDreaP1r0RVuJYAkuv6bUc6nud_uQXBMr7_gHv3V2yWHnzWILB9gYlCGDuyVNIIFA"
+    }
+  ],
+  "invalid_rust_public_keys": [
+    {
+      "name": "uppercase-hex",
+      "value": "02CC6E4197344FD7B7A1BD907E1F7225CDDE8630D2DA6F2FCE009697948FEE8FCB"
+    },
+    {
+      "name": "truncated",
+      "value": "02cc6e4197344fd7b7a1bd907e1f7225cdde8630d2da6f2fce009697948fee8f"
+    },
+    {
+      "name": "trailing-whitespace",
+      "value": "02cc6e4197344fd7b7a1bd907e1f7225cdde8630d2da6f2fce009697948fee8fcb\n"
+    },
+    {
+      "name": "bad-hex",
+      "value": "02cc6e4197344fd7b7a1bd907e1f7225cdde8630d2da6f2fce009697948fee8fcz"
+    },
+    {
+      "name": "wrong-prefix",
+      "value": "04cc6e4197344fd7b7a1bd907e1f7225cdde8630d2da6f2fce009697948fee8fcb"
+    },
+    {
+      "name": "point-at-infinity",
+      "value": "00"
+    },
+    {
+      "name": "uncompressed-sec1",
+      "value": "04cc6e4197344fd7b7a1bd907e1f7225cdde8630d2da6f2fce009697948fee8fcb001c4addbb5d5fa0534431813f5e15f2e1e4a95a50a2f4cc962b2ae610be5ae2"
+    },
+    {
+      "name": "coordinate-out-of-range",
+      "value": "02ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ],
+  "invalid_v2_public_key_ids": [
+    {
+      "name": "padding",
+      "value": "BMxuQZc0T9e3ob2Qfh9yJc3ehjDS2m8vzgCWl5SP7o_LABxK3btdX6BTRDGBP14V8uHkqVpQovTMlisq5hC-WuI="
+    },
+    {
+      "name": "nonzero-pad-bits",
+      "value": "BMxuQZc0T9e3ob2Qfh9yJc3ehjDS2m8vzgCWl5SP7o_LABxK3btdX6BTRDGBP14V8uHkqVpQovTMlisq5hC-WuJ"
+    },
+    {
+      "name": "truncated",
+      "value": "BMxuQZc0T9e3ob2Qfh9yJc3ehjDS2m8vzgCWl5SP7o_LABxK3btdX6BTRDGBP14V8uHkqVpQovTMlisq5hC-Wu"
+    },
+    {
+      "name": "trailing-whitespace",
+      "value": "BMxuQZc0T9e3ob2Qfh9yJc3ehjDS2m8vzgCWl5SP7o_LABxK3btdX6BTRDGBP14V8uHkqVpQovTMlisq5hC-WuI\n"
+    },
+    {
+      "name": "wrong-alphabet",
+      "value": "BMxuQZc0T9e3ob2Qfh9yJc3ehjDS2m8vzgCWl5SP7o_LABxK3btdX6BTRDGBP14V8uHkqVpQovTMlisq5hC-Wu+"
+    },
+    {
+      "name": "hybrid-prefix",
+      "value": "BsxuQZc0T9e3ob2Qfh9yJc3ehjDS2m8vzgCWl5SP7o_LABxK3btdX6BTRDGBP14V8uHkqVpQovTMlisq5hC-WuI"
+    },
+    {
+      "name": "compressed-sec1",
+      "value": "AsxuQZc0T9e3ob2Qfh9yJc3ehjDS2m8vzgCWl5SP7o_L"
+    },
+    {
+      "name": "point-at-infinity",
+      "value": "AA"
+    },
+    {
+      "name": "off-curve",
+      "value": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "name": "coordinates-out-of-range",
+      "value": "BP____________________________________________________________________________________8"
+    }
+  ]
+}

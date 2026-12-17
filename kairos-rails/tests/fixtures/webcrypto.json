@@ -1,0 +1,9 @@
+{
+  "scope": "Synthetic WebCrypto AES-256-GCM example, public inputs only",
+  "room": "rust-interop-room-123",
+  "root": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+  "payload": {
+    "iv": "MTExMTExMTExMTEx",
+    "data": "kCAiatgG9fKDHzVEpNEFHAomGlRaJ6nWnTG72UciCHqAhZi+VJhOytUZtdVtkAXEGoT3Fu4I"
+  }
+}
