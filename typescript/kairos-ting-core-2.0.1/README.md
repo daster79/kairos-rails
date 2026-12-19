@@ -1,133 +1,103 @@
-# @kairos-ting/core
+# `@kairos-ting/core`
 
-This source candidate, version 2.0.1-rc.1, provides TypeScript utilities for room governance, cryptography,
-adaptive audit, invite-based probation, corpus endorsement and accounting. It
-runs on Node.js 20 or newer and has no runtime npm dependencies.
+Zero-runtime-dependency TypeScript / ESM SDK (`v2.0.1`) for **Kairos Rails / Ting** room governance, NIST P-256 cryptography, cross-language P-256 identity exchange, capacity & quote planning, adaptive audit, staked probation, corpus endorsement, and work-gated accounting.
 
-## Install and import
+Requires **Node.js 20 or newer**.
 
-Use the SDK sources in this snapshot. Build, test and pack them in this directory
-with Node.js 20 or newer. Use a fresh working copy.
+## Install
 
-```sh
-npm ci --ignore-scripts
-npm test
-npm pack
-```
-
-Install the resulting archive in a separate local consumer project. Copy
-the archive there first or point npm at its exact path.
+From npm:
 
 ```sh
-npm install ./kairos-ting-core-2.0.1-rc.1.tgz
+npm install @kairos-ting/core
 ```
 
-The package uses ECMAScript modules (ESM). Save the following example as
-`example.mjs` or put it in a project with `"type": "module"` in
-`package.json`. Run it with `node example.mjs`.
+Or directly from the GitHub Release tarball:
+
+```sh
+npm install https://github.com/daster79/kairos-ting-ts/releases/download/v2.0.1/kairos-ting-core-2.0.1.tgz
+```
+
+## Quick Start (ESM / TypeScript)
+
+Save as `example.mjs` (or in a project with `"type": "module"` in `package.json`) and run with `node example.mjs`:
 
 ```js
 import {
   generateIdentity,
   signLowS,
   verifyLowS,
+  PublicIdentity,
+  planCapacity,
   BftGovernancePolicy,
   EarningGuardsLedger,
 } from "@kairos-ting/core";
 
+// 1. Canonical low-S P-256 signing & Rust <-> Java/TS public key interchange
 const identity = generateIdentity();
-const message = "Hello, room!";
 const domain = "example-message-v1";
+const message = "Hello, room!";
 const signature = signLowS(domain, message, identity.privateKey);
-console.log(verifyLowS(domain, message, identity.publicKeyId, signature)); // true
+console.log("Verified:", verifyLowS(domain, message, identity.publicKeyId, signature)); // true
 
+const rustHexKey = PublicIdentity.fromV2PublicKeyId(identity.publicKeyId).toRustPublicKey();
+console.log("Rust compressed key (66 hex):", rustHexKey);
+
+// 2. BFT governance quorum policy
 const policy = new BftGovernancePolicy({
   governors: ["a", "b", "c", "d"],
   faultBound: 1,
   quorum: 3,
 });
 policy.validateBftProduction();
-// The application has already validated these signers.
-console.log(policy.hasQuorum(["a", "b", "c"])); // true
+console.log("Quorum:", policy.hasQuorum(["a", "b", "c"])); // true
 
+// 3. Capacity planning (exact BigInt parity with Rust src/capacity.rs)
+const plan = planCapacity(600n, 2000n, 1900n);
+console.log("Target assigned:", plan.targetAssigned, "unused:", plan.unused); // 570n, 30n
+
+// 4. Work-gated compute escrow & settlement
 const ledger = new EarningGuardsLedger({
   e1ComputeRate: 100n,
   e2RelayRate: 40n,
   e2BurnPerSide: 25n,
   demurrageBps: 100n,
 });
-ledger.creditVerifiedComputeEscrowed("worker", 2, 3);
-const result = ledger.creditVerifiedComputeEscrowed("worker", 1, 3);
-console.log(result.vestedNow); // 300n
-console.log(ledger.account("worker")?.timeBalance); // 300n
+ledger.creditVerifiedComputeEscrowed("worker", 1, 2); // 0 settled / 100 pending
+const result = ledger.creditVerifiedComputeEscrowed("worker", 1, 2); // 200 settled / 0 pending
+console.log("Vested:", result.vestedNow, "Balance:", ledger.account("worker")?.timeBalance); // 200n, 200n
 ```
 
-TypeScript declarations are included. TypeScript users can import types directly
-from the package, for example `import type { EarningGuardsPolicy } from
-"@kairos-ting/core";`. Use an ESM project, TypeScript's `NodeNext` module and
-module-resolution settings, an ES2022 target, and Node.js type declarations for
-the target runtime.
+TypeScript `.d.ts` declarations are bundled (`import type { EarningGuardsPolicy, CapacityPlan } from "@kairos-ting/core"`). Use an ESM project with `NodeNext` module resolution and ES2022+.
 
-## Available utilities
+## Available Utilities
 
-| Area | Main exports and behavior |
+| Area | Main Exports & Behavior |
 | --- | --- |
-| Cryptography | `generateIdentity`, `signLowS`, `verifyLowS`, SHA-256 helpers, `aes256GcmEncrypt` and `aes256GcmDecrypt`. P-256 signatures use canonical unpadded base64url encoding of the 64-byte IEEE P1363 representation and require low-S signatures. |
-| Governance | `BftGovernancePolicy` validates quorum constraints for governor count `n`, fault bound `f` and quorum `q` (`n > 3f`, `2q > n + f`, `q <= n - f`). The production validator also requires `f >= 1` for `n >= 4`. |
-| Adaptive audit | `AdaptiveAuditCoordinator` selects audits deterministically from epoch entropy and tracks outcomes and reputation debt in memory. Debt gates compute dispatch eligibility and requires a 100% audit rate. `canonicalStructuredOutputsEquivalent` compares JSON values using configurable numeric tolerances. |
-| Probation | `StakedProbationTree` tracks open-entry lineages, invitations, work, graduation and bond penalties. Invite-linked audit elevation traverses up to three hops in either direction. |
-| Corpus endorsement | `CorpusQuarantineJournal` tracks quarantined items and their endorsements. Promotion requires sufficient reputation and distinct non-contributor lineages, or a valid governor quorum in a qualifying small room. |
-| Accounting | `EarningGuardsLedger` tracks balances, compute escrow, relay receipts, demurrage and market approvals. Markets have a maximum duration of 365 days, and resolving governors must be disjoint from forecasters. `authorizeResearchComputeDistinctRoles` checks key separation among authorization roles. |
+| **Cryptography** | `generateIdentity`, `signLowS`, `verifyLowS`, `sha256Hex`, `sha256DomainHex`, `aes256GcmEncrypt`, `aes256GcmDecrypt`. Canonical 64-byte IEEE P1363 unpadded base64url low-S P-256 signatures (high-S rejected). |
+| **Identity Exchange** | `PublicIdentity.fromRustPublicKey`, `PublicIdentity.fromV2PublicKeyId`, `toRustPublicKey`, `toV2PublicKeyId`, `verifyLowS`. Validated bidirectional conversion between Rust 33-byte compressed hex keys and Java/TS 65-byte uncompressed base64url `publicKeyId`s. |
+| **Capacity Planner** | `planCapacity`, `researchHeadroom`, `prospectiveQuote`, `EarningQuote`. Arbitrary-precision `BigInt` parity with Rust `kairos_rails::capacity` (95% target cap, 5% research ceiling, stale observation handling, and exact fractional carry). |
+| **Governance** | `BftGovernancePolicy` validates `n > 3f`, `2q > n + f`, `q <= n - f`, and production `f >= 1` for `n >= 4`. |
+| **Adaptive Audit** | `AdaptiveAuditCoordinator` deterministic epoch-entropy audit sampling, reputation debt gating (100% audit rate while indebted), and `canonicalStructuredOutputsEquivalent` numeric-tolerance JSON comparison. |
+| **Probation** | `StakedProbationTree` open-entry lineages, invite-staked graduation, 3-hop bidirectional audit elevation, and residual bond floors. |
+| **Corpus Endorsement** | `CorpusQuarantineJournal` tracks quarantined items, distinct-lineage endorsements, and small-room governor quorum promotion. |
+| **Accounting** | `EarningGuardsLedger` enforces `e1 > e2 > burn > 0` and `2*burn > e2`, work-gated E1 compute escrow, symmetric per-pair E2 relay caps, flat Sybil-invariant demurrage, 365-day market cap, and `authorizeResearchComputeDistinctRoles`. |
 
-AES-256-GCM accepts a 32-byte key, a 12-byte IV and a 16-byte authentication
-tag. Allocate a unique IV for every encryption under the same key, manage
-keys outside the library, and supply the same associated data during decryption.
+AES-256-GCM requires a 32-byte key, a unique 12-byte IV per encryption under the same key, and a 16-byte authentication tag.
 
-## Integration and limits
+## Integration Boundaries
 
-- These are local, in-memory primitives. The application supplies networking,
-  persistence, consensus, synchronization, participant identities, and
-  verification of work, signatures and approvals. State disappears when its
-  owning process ends.
-- Treat inputs (including identity strings, lineage roots, timestamps, epochs,
-  policy values, output tolerances and approval sets) and returned mutable
-  state as trusted application data. Validate and constrain them at your
-  application's boundary. Use safe integer counts and times, nonnegative
-  accounting rates, appropriate integer basis-point values, and unambiguous
-  identifiers.
-- The pending compute vesting window counts verified **work units**, including
-  multiple units credited in one call. Use the escrowed credit method for work
-  that should vest after a threshold. Forfeiting pending escrow preserves
-  settled balances.
-- Relay caps are symmetric across the two directions of a pair for a given
-  epoch. The application supplies consistent epoch identifiers and caps.
-- Demurrage is calculated per account from liquid plus escrowed balances using
-  integer division, and only available liquid balance can be debited. Rounding
-  and the liquid-balance limit affect losses. Account splitting can change the
-  aggregate loss. Invite bond floors also use integer arithmetic and penalties
-  are limited by available reputation. Choose rates, stakes and accounting
-  granularity accordingly.
-- Quorum membership checks rely on already verified signer identities. The
-  market and role-separation methods provide approval guards, while the
-  application owns forecasting, scoring, authentication and enforcement.
+These are in-memory protocol primitives. The host application supplies networking, persistence, consensus replication, key management, and signature/work verification boundaries.
 
-## Build from source
-
-In the source directory, with Node.js 20 or newer and npm installed:
+## Build & Test From Source
 
 ```sh
-npm ci
-npm run build
+npm ci --ignore-scripts
 npm test
 npm run bench
 npm pack --dry-run
 ```
 
-The build emits JavaScript and declarations in `dist/`. The package archive
-contains the root library JavaScript and declaration files, its manifest,
-this README and the MIT license. Tests and benchmarks are available in the
-source distribution.
-
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Licensed under the [MIT License](./LICENSE).

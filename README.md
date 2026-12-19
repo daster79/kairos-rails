@@ -1,8 +1,26 @@
-# Kairos Rails — Release Engineering Workspace (Rust + Java 21 + TypeScript npm)
+# Kairos Rails — Release Edition `v2.0.1` (Rust + Java 21 + TypeScript)
 
-Private unified verification and release workspace built from **`Kairos-Rails-Foundation-RC1.zip`** (`SHA-256: d8311ac52da826dfbc725ed0d9d569f53f69f79864bdf791b303e08f504b7bb4`).
+Unified release & CI repository for **Kairos Rails / Ting** across all three production stacks:
 
-## Products Included
-1. **Rust (`kairos-rails` v0.20.0):** Exact RC1 source archive (`rc1-archive/` + `kairos-rails/`, all 183 file hashes verified against `SHA256SUMS`), protocol libraries, supervised Linux worker (`peer-work-task`), P-256 identity exchange, and capacity planner.
-2. **Java 21 (`java/kairos-ting-core-2.0.1`):** Zero-dependency JDK 21 core (`org.kairos.ting.*`) with full RC1 settlement parity, `PublicIdentityExchange`, `CapacityPlanner`, `benchmark-nonces.patch` monotonic AES-GCM nonces, 16-test security & parity suite, and runnable JAR packaging.
-3. **TypeScript npm (`typescript/kairos-ting-core-2.0.1`):** Zero-dependency ESM TypeScript SDK (`@kairos-ting/core` v2.0.1) incorporating all RC1 `2.0.1-rc.1` hardening plus `PublicIdentity` exchange, `capacity` planner, and cross-language parity tests.
+- **Rust (`./kairos-rails`):** Full protocol library, witnessed account sharing, capacity planner, P-256 identity exchange, and supervised Linux worker (`724/724` tests passed in CI). See [`kairos-rails/README.md`](./kairos-rails/README.md), [`kairos-rails/docs/integration.md`](./kairos-rails/docs/integration.md), and [`kairos-rails/TESTING.md`](./kairos-rails/TESTING.md).
+- **Java 21 (`./java/kairos-ting-core-2.0.1`):** Zero-dependency JDK 21 core library & runnable verification JAR (`16/16` proofs passed). See [`java/kairos-ting-core-2.0.1/README.md`](./java/kairos-ting-core-2.0.1/README.md).
+- **TypeScript (`./typescript/kairos-ting-core-2.0.1`):** Zero-runtime-dependency ESM npm package [`@kairos-ting/core`](https://www.npmjs.com/package/@kairos-ting/core) (`19/19` tests passed). See [`typescript/kairos-ting-core-2.0.1/README.md`](./typescript/kairos-ting-core-2.0.1/README.md).
+
+## Quick Start
+
+```sh
+# 1. TypeScript / Node.js (>= 20)
+npm install @kairos-ting/core
+
+# 2. Java 21 (JDK 21+)
+java -jar kairos-ting-core-2.0.1.jar
+
+# 3. Rust (Linux x86-64 prebuilt binary from Releases, or build from ./kairos-rails)
+cd kairos-rails && sha256sum -c SHA256SUMS && cargo test --locked --no-fail-fast -- --test-threads=1
+```
+
+## Links
+- Flagship White Paper & Releases: https://github.com/daster79/kairos
+- Prebuilt Binaries & Release ZIP: https://github.com/daster79/kairos-rails/releases/tag/v2.0.1
+- Standalone TypeScript Repo: https://github.com/daster79/kairos-ting-ts
+- npm Package: https://www.npmjs.com/package/@kairos-ting/core
