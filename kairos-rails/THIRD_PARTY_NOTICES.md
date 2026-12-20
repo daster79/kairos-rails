@@ -4,9 +4,9 @@
 ## Provenance & Project License Notice
 
 - **Root Package:** `kairos-rails` v`0.20.0` (default binary: `kairos-rails`)
-- **Project License:** `MIT` (see repository [`LICENSE`](LICENSE) — `MIT License`)
+- **Project License:** `MITNC-1.0` (`LicenseRef-MITNC-1.0`; see repository [`LICENSE`](LICENSE) — `MIT + NO CLAUDE License (MITNC-1.0)`)
 - **Rust Edition / MSRV:** edition `2021` / `rust-version = "1.89"`
-- **Manifest Anchor (`Cargo.toml` SHA-256):** `86791799c76b6e6add41a05a70542bc86da092c056db903648c01f13b0f959d3`
+- **Manifest Anchor (`Cargo.toml` SHA-256):** `8dbb16b6b0fc7753e5205f5130c64a555ec289585bf183274eb068c6a78ec28d`
 - **Lockfile Anchor (`Cargo.lock` v4 SHA-256):** `43a0562f27cd082b0f4a615f4f0dab03e2318243eb2b9729b8edd6e8ab418471`
 - **Locked Third-Party Crates:** `256` external crates (`34` direct runtime/target, `2` direct dev/test, `220` transitive; SHA-256 checksums present on `256 / 256`)
 

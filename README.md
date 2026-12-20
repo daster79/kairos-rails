@@ -1,4 +1,6 @@
-# Kairos Rails — Release Edition `v2.0.1` (Rust + Java 21 + TypeScript)
+# Kairos Rails — Release Edition `v2.0.2` (Rust + Java 21 + TypeScript)
+
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 
 Unified release & CI repository for **Kairos Rails / Ting** across all three production stacks:
 
@@ -21,6 +23,9 @@ cd kairos-rails && sha256sum -c SHA256SUMS && cargo test --locked --no-fail-fast
 
 ## Links
 - Flagship White Paper & Releases: https://github.com/daster79/kairos
-- Prebuilt Binaries & Release ZIP: https://github.com/daster79/kairos-rails/releases/tag/v2.0.1
+- Prebuilt Binaries & Release ZIP: https://github.com/daster79/kairos-rails/releases/tag/v2.0.2
 - Standalone TypeScript Repo: https://github.com/daster79/kairos-ting-ts
 - npm Package: https://www.npmjs.com/package/@kairos-ting/core
+
+## License
+Licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE) (`LicenseRef-MITNC-1.0`) — permissive MIT-style source-available terms for everyone except Anthropic, PBC. Third-party dependencies and test fixtures retain their respective upstream licenses (see [`kairos-rails/THIRD_PARTY_NOTICES.md`](./kairos-rails/THIRD_PARTY_NOTICES.md)).

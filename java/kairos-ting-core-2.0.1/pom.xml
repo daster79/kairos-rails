@@ -8,6 +8,15 @@
   <version>2.0.1</version>
   <packaging>jar</packaging>
 
+  <licenses>
+    <license>
+      <name>MIT + NO CLAUDE License (MITNC-1.0)</name>
+      <url>https://github.com/the-shop/mitnc/blob/main/LICENSE</url>
+      <distribution>repo</distribution>
+      <comments>SPDX-License-Identifier: LicenseRef-MITNC-1.0. See LICENSE in this directory.</comments>
+    </license>
+  </licenses>
+
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

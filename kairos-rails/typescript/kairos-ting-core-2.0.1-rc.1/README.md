@@ -125,9 +125,9 @@ npm pack --dry-run
 
 The build emits JavaScript and declarations in `dist/`. The package archive
 contains the root library JavaScript and declaration files, its manifest,
-this README and the MIT license. Tests and benchmarks are available in the
+this README and the MITNC-1.0 license. Tests and benchmarks are available in the
 source distribution.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT + NO CLAUDE License (MITNC-1.0) (`LicenseRef-MITNC-1.0`). See [LICENSE](LICENSE).

@@ -154,7 +154,8 @@ jobs:
         run: |
           java -version
           javac -version
-          mkdir -p java_build/classes dist_java
+          mkdir -p java_build/classes/META-INF dist_java
+          cp java/kairos-ting-core-2.0.1/LICENSE java_build/classes/META-INF/LICENSE
           javac --release 21 -d java_build/classes java/kairos-ting-core-2.0.1/src/main/java/org/kairos/ting/*.java
           jar --create --file dist_java/kairos-ting-core-2.0.1.jar --main-class=org.kairos.ting.KairosJavaVerifyAndBench -C java_build/classes .
           java -jar dist_java/kairos-ting-core-2.0.1.jar | tee dist_java/java21_verify_and_bench.log

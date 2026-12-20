@@ -72,7 +72,7 @@ The group chooses the models, the inputs and the rules for judging the results. 
 | Bounded work | [Local worker](src/peer_work.rs), [authenticated task exchange](src/peer_remote_work.rs) |
 | Language boundary | [P-256 exchange](docs/identity-exchange.md), [TypeScript SDK](typescript/kairos-ting-core-2.0.1-rc.1/README.md) |
 
-The Rust source is licensed under the [MIT licence](LICENSE). See [dependency inventory](THIRD_PARTY_NOTICES.md) and the [SDK licence](typescript/kairos-ting-core-2.0.1-rc.1/LICENSE).
+The Rust source is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (`LicenseRef-MITNC-1.0`). See [dependency inventory](THIRD_PARTY_NOTICES.md) and the [SDK licence](typescript/kairos-ting-core-2.0.1-rc.1/LICENSE).
 
 ## Acknowledgements
 

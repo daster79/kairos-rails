@@ -91,4 +91,4 @@ These classes are in-memory protocol primitives. Your host application supplies 
 
 ## License
 
-Licensed under the [MIT License](./LICENSE).
+Licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE) (`LicenseRef-MITNC-1.0`).

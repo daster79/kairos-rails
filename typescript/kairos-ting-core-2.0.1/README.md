@@ -100,4 +100,4 @@ npm pack --dry-run
 
 ## License
 
-Licensed under the [MIT License](./LICENSE).
+Licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE) (`LicenseRef-MITNC-1.0`).
